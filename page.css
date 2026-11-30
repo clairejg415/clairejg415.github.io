@@ -432,6 +432,23 @@ a.row:focus-visible {
   .portrait { order: -1; width: 200px; }
 }
 
+/* About: the portrait floats large at the top right and the paragraphs
+   run around it, then widen out underneath, like a magazine profile */
+.about-body.wrap { display: block; max-width: 54rem; }
+.about-body.wrap::after { content: ""; display: table; clear: both; }
+.about-body.wrap .portrait {
+  float: right;
+  width: min(42%, 400px);
+  margin: 0.4rem 0 1.5rem 3rem;
+  shape-outside: margin-box;
+}
+.about-body.wrap .prose { display: block; max-width: none; }
+.about-body.wrap .prose p + p { margin-top: 1.1em; }
+
+@media (max-width: 700px) {
+  .about-body.wrap .portrait { float: none; width: 220px; margin: 0 0 1.5rem; }
+}
+
 .nowrap { white-space: nowrap; }
 
 /* ---------- photos on torn paper ----------

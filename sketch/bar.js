@@ -122,16 +122,31 @@ function buildScene(v){
     // left wall window
     [[[18,112],[146,112]],[[146,112],[146,262]],[[146,262],[18,262]],[[18,262],[18,112]],[[82,112],[82,262]],[[18,187],[146,187]]].forEach(([a,b])=>line(a,b,3,'window'));
     // the window as cut paper: four torn panes of night with the frame left as cream gaps,
-    // a crescent moon, stars, and a red skyline with a few lit windows.
+    // a crescent moon, stars, and a red San Francisco skyline with a few lit windows:
+    // Coit Tower on Telegraph Hill at left, the Transamerica Pyramid rising through the
+    // window bar, and Salesforce Tower's rounded top at right.
     // ('win' roles draw from their own random stream so the rest of the picture is unchanged)
     [[18,112,79,184],[85,112,146,184],[18,190,79,262],[85,190,146,262]].forEach(([x0,y0,x1,y1],i)=>
       poly(rotPts(rect(x0,y0,x1,y1),(x0+x1)/2,(y0+y1)/2,[-.8,.6,.5,-.7][i]),'winPane'));
     ell(50,141,13,13,'winMoon');ell(56.5,136.5,12,12,'winShade');
-    [[112,128,3.2],[131,146,2.4],[102,162,2],[36,172,2.4],[124,170,1.8],[67,124,1.8]].forEach(([x,y,r])=>
+    [[112,128,3.2],[138,150,2.4],[36,172,2.4],[67,124,1.8],[74,160,1.6]].forEach(([x,y,r])=>
       poly([[x,y-r*2],[x+r*.45,y-r*.45],[x+r*2,y],[x+r*.45,y+r*.45],[x,y+r*2],[x-r*.45,y+r*.45],[x-r*2,y],[x-r*.45,y-r*.45]],'winStar'));
-    poly([[18,263],[18,236],[29,236],[29,227],[41,227],[41,240],[52,240],[52,219],[58,213],[64,219],[64,232],[79,232],[79,222],
-          [97,222],[97,238],[107,238],[107,228],[116,228],[116,211],[123,211],[123,228],[133,228],[133,243],[146,243],[146,263]],'winSky');
-    [[32,241],[44,246],[56,226],[56,236],[69,238],[100,229],[110,243],[119,218],[137,248]].forEach(([x,y])=>poly(rect(x,y,x+3.2,y+3.6),'winLit'));
+    // low city: Telegraph Hill, then a run of mid-rise blocks
+    poly([[18,263],[18,238],[24,234],[31,232],[38,233],[45,236],[50,240],[50,263]],'winSky');
+    poly([[31.5,233],[31.5,214],[30.8,214],[30.8,211],[37.2,211],[37.2,214],[36.5,214],[36.5,233]],'winSky'); // Coit Tower
+    poly([[48,263],[48,238],[56,238],[56,229],[64,229],[64,235],[72,235],[72,224],[80,224],[80,233],[89,233],[89,263]],'winSky');
+    poly([[108,263],[108,234],[114,234],[114,238],[122,238],[122,263]],'winSky');
+    poly([[136,263],[136,236],[141,236],[141,230],[146,230],[146,263]],'winSky');
+    // Transamerica Pyramid at true proportions (260m tall on a 53m base, so ~5:1): straight
+    // tapering sides to the tip, with its two vertical wings from the 29th to the 48th floor
+    {const cx=99,top=146,base=263,hw=12,half=f=>hw*(1-f),Y=f=>base-f*(base-top);
+     const L=[[cx-hw,base],[cx-half(.5),Y(.5)],[cx-half(.5)-.4,Y(.5)],[cx-half(.5)-.4,Y(.81)],[cx-half(.81),Y(.81)],[cx,top]];
+     poly(L.concat(L.slice(0,-1).reverse().map(([x,y])=>[2*cx-x,y])),'winSky')}
+    // Salesforce Tower, further back so it reads a little shorter: a slim shaft that
+    // tapers slightly to a rounded crown
+    {const pts=[[124,263],[125.5,178]];for(let a=180;a>=0;a-=15){const t=a*Math.PI/180;pts.push([130+4.5*Math.cos(t),178-5*Math.sin(t)])}
+     pts.push([134.5,178],[136,263]);poly(pts,'winSky')}
+    [[52,243],[58,233],[66,240],[74,229],[82,238],[114,240],[128,196],[130.5,214],[127,236],[140,240],[97.5,232],[97.5,214]].forEach(([x,y])=>poly(rect(x,y,x+3,y+3.4),'winLit'));
     poly(rect(79,108,85,266),'winMull');poly(rect(14,184,150,190),'winMull');
     ell(322,176,112,112,'sun');
     // backbar: shelves and bottles only right of the sun, a TV, all on the back wall 1.3m behind the bar front
@@ -321,7 +336,7 @@ function bass(S,v,R){const R0=R,R2=mulberry(99),R3=mulberry(5);
     const col=map[o.role];if(!col)continue;
     if(o.t==='sign'){out+=`<g class="sign" fill="${col}" font-family="'Post Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="700" text-anchor="middle">`+
       o.letters.map(l=>`<text transform="matrix(${f(l.sx)} ${(l.m*l.sx).toFixed(3)} 0 1 ${f(l.x)} ${f(l.y)}) rotate(${f(l.rot)})" font-size="${f(l.fs)}">${l.ch}</text>`).join('')+'</g>';continue}
-    const sh=shapeOf(o).map(p=>{const bb=bbox(p),amp=Math.min(o.role==='figure'?.45:1.15,Math.min(bb.w,bb.h)*.07);return polyD(jitter(subdiv(p,o.role==='figure'?4:8),amp,R))});
+    const sh=shapeOf(o).map(p=>{const bb=bbox(p),fine=o.role==='figure'||o.role==='winSky',amp=Math.min(fine?.45:1.15,Math.min(bb.w,bb.h)*.07);return polyD(jitter(subdiv(p,fine?4:8),amp,R))});
     out+=`<path d="${sh.join('')}" fill="${col}" fill-rule="evenodd"/>`}
   if(v==='B') out=`<g transform="rotate(-3.5 300 225) translate(-12 -6) scale(1.05)">${out}</g>`;
   return svgWrap(`<rect width="600" height="450" fill="${map.bg}"/>${out}`);

@@ -68,12 +68,14 @@ body {
 .poster {
   min-height: 100svh;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .stage {
   position: relative;
   margin-left: auto;              /* pinned to the right edge */
-  width: min(100vw, 100svh * 600 / 420);
+  width: min(100vw, (100svh - var(--bill)) * 600 / 420);
   container-type: inline-size;
 }
 
@@ -187,7 +189,7 @@ body {
 /* phones and narrow windows: the floor is too small to hold readable tags,
    so the menu steps down beneath the picture instead */
 @media (max-width: 760px) {
-  .poster { min-height: 0; padding-bottom: 24px; }
+  .poster { min-height: 0; }
   .stage { width: 100vw; }
   .menu {
     position: static;
@@ -195,6 +197,49 @@ body {
     padding: 8px 16px 0;
   }
   .menu li { margin-left: calc(var(--i) * 0.5em); }
+}
+
+/* ---------- billing block ----------
+   The words go where Bass put them: a band across the foot of the poster,
+   separate from the picture. Three short credits, set large, bold and widely
+   spaced in one weight, with a red square between each. */
+.poster { --bill: clamp(64px, 11svh, 104px); }
+
+.billing-block {
+  margin: auto 0 0;
+  min-height: var(--bill);
+  padding: 0.8em 16px;
+  background: var(--ink);
+  color: var(--bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 1.5em;
+  font-size: clamp(13px, 1.5vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.billing-block span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5em;
+}
+
+.billing-block span + span::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--red);
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .billing-block { margin-top: 24px; flex-direction: column; padding: 20px 16px; line-height: 1.7; }
+  .billing-block span + span::before { display: none; }
 }
 
 /* ---------- the bar comes alive ----------
